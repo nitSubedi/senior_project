@@ -1,0 +1,69 @@
+# Glycosylation Site Predictor — Training v4d Configuration
+# Minimal diff from v3: ONLY warmup fix + dropout 0.4.
+# No focal loss, no label smoothing (both caused divergence with this class imbalance).
+# This isolates whether warmup + dropout alone improve generalization over v3.
+
+# Model settings
+model:
+  esm_model: "esm2_t33_650M_UR50D"
+  num_classes: 3
+  freeze_esm: true
+  finetune_layers: 4
+  dropout: 0.4                            # v3: 0.3
+
+# Data settings
+data:
+  train_path: "../data/splits/train.csv"
+  val_path: "../data/splits/val.csv"
+  test_path: "../data/splits/test.csv"
+  max_seq_length: 1024
+  min_seq_length: 50
+
+# Training settings
+training:
+  batch_size: 8
+  learning_rate: 5.0e-5
+  esm_learning_rate: 5.0e-6
+  weight_decay: 0.01
+  epochs: 50
+  early_stopping_patience: 10
+  gradient_accumulation_steps: 4
+  # resume_from: "best_model_20260417_111603.pt"  # disabled: retraining from scratch to save fine-tuned ESM layers
+
+# Loss function — plain CE, same as v3
+loss:
+  type: "cross_entropy"
+
+# Class weights — same as v3
+class_weights:
+  none: 0.1
+  n_linked: 1.0
+  o_linked: 2.0
+
+# Optimizer
+optimizer:
+  name: "adamw"
+  betas: [0.9, 0.999]
+  eps: 1.0e-8
+
+# Learning rate scheduler
+scheduler:
+  warmup_epochs: 3
+  min_lr: 1.0e-6
+
+# Evaluation
+evaluation:
+  eval_every_n_steps: 500
+  save_best_metric: "val_f1_macro"
+
+# Logging
+logging:
+  log_dir: "../runs"
+  log_every_n_steps: 50
+  save_checkpoints: true
+
+# Hardware
+hardware:
+  device: "cuda"
+  mixed_precision: true
+  num_workers: 4

@@ -1,0 +1,25 @@
+# Core ML
+fair-esm==2.0.0
+transformers==4.36.2
+
+# Data processing
+numpy==1.26.3
+pandas==2.1.4
+biopython==1.83
+scikit-learn==1.4.0
+
+# Visualization
+matplotlib==3.8.2
+seaborn==0.13.1
+
+# Experiment tracking
+tensorboard==2.15.1
+pyyaml==6.0.1
+tqdm==4.66.1
+
+# Jupyter notebooks
+jupyter==1.0.0
+ipykernel==6.28.0
+
+# HTTP requests for data download
+requests==2.31.0
